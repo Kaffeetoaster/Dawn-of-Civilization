@@ -146,6 +146,7 @@
 	<ElementType name="EffectType" content="textOnly"/>
 	<ElementType name="iEffectProbability" content="textOnly" dt:type="int"/>
 	<ElementType name="OnUnitChangeTo" content="textOnly"/>
+	<ElementType name="RemovalFeatureType" content="textOnly"/> <!-- Leoreth -->
 	<ElementType name="FeatureInfo" content="eltOnly">
 		<element type="Type"/>
 		<element type="Description"/>
@@ -178,6 +179,7 @@
 		<element type="bVisibleAlways"/>
 		<element type="bNukeImmune"/>
 		<element type="OnUnitChangeTo"/>
+		<element type="RemovalFeatureType" minOccurs="0"/> <!-- Leoreth -->
 		<element type="TerrainBooleans"/>
 		<element type="FootstepSounds"/>
 		<element type="WorldSoundscapeAudioScript" minOccurs="0"/>
@@ -235,6 +237,7 @@
 	<ElementType name="bNoRiverSide" content="textOnly" dt:type="boolean"/>
 	<ElementType name="bNormalize" content="textOnly" dt:type="boolean"/>
 	<ElementType name="bFeature" content="textOnly" dt:type="boolean"/>
+	<ElementType name="bStrategic" content="textOnly" dt:type="boolean"/> <!-- Leoreth -->
 	<ElementType name="FeatureBoolean" content="eltOnly">
 		<element type="FeatureType"/>
 		<element type="bFeature"/>
@@ -285,6 +288,7 @@
 		<element type="bFlatlands" minOccurs="0"/>
 		<element type="bNoRiverSide" minOccurs="0"/>
 		<element type="bNormalize" minOccurs="0"/>
+		<element type="bStrategic" minOccurs="0"/> <!-- Leoreth -->
 		<element type="TerrainBooleans" minOccurs="0"/>
 		<element type="FeatureBooleans" minOccurs="0"/>
 		<element type="FeatureTerrainBooleans" minOccurs="0"/>

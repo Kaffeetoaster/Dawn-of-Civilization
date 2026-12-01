@@ -271,10 +271,7 @@ void CvCity::init(int iID, PlayerTypes eOwner, int iX, int iY, bool bBumpUnits, 
 
 	if (lResult == 1)
 	{
-		if (pPlot->getFeatureType() != NO_FEATURE && pPlot->getFeatureType() != (FeatureTypes)GC.getInfoTypeForString("FEATURE_FLOOD_PLAINS")) //Leoreth: flood plains are not removed by cities
-		{
-			pPlot->setFeatureType(NO_FEATURE);
-		}
+		pPlot->removeFeature(true);
 	}
 
 	pPlot->setImprovementType(NO_IMPROVEMENT);
@@ -7733,7 +7730,7 @@ void CvCity::updateFeatureHealth()
 				{
 					// Leoreth: Congo UP: no unhealthiness from jungle and marsh
 					bool bCongoUP = (getCivilizationType() == CONGO && (eFeature == FEATURE_JUNGLE || eFeature == FEATURE_MARSH));
-					bool bHangingGardens = (GET_PLAYER(getOwnerINLINE()).isHasBuildingEffect(HANGING_GARDENS) && eFeature == FEATURE_FLOOD_PLAINS);
+					bool bHangingGardens = (GET_PLAYER(getOwnerINLINE()).isHasBuildingEffect(HANGING_GARDENS) && (eFeature == FEATURE_FLOOD_PLAINS || eFeature == FEATURE_MUDPLAIN));
 
 					if (!bCongoUP && !bHangingGardens)
 					{
@@ -8395,7 +8392,7 @@ int CvCity::getAdditionalHealthByBuilding(BuildingTypes eBuilding, int& iGood, i
 		int iFloodPlainsCount = 0;
 		for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
 		{
-			if (getCityIndexPlot(iI)->getFeatureType() == FEATURE_FLOOD_PLAINS)
+			if (getCityIndexPlot(iI)->getFeatureType() == FEATURE_FLOOD_PLAINS || getCityIndexPlot(iI)->getFeatureType() == FEATURE_MUDPLAIN)
 			{
 				iFloodPlainsCount += 1;
 			}
@@ -12965,6 +12962,8 @@ int CvCity::getNumBonuses(BonusTypes eIndex) const
 
 bool CvCity::hasBonus(BonusTypes eIndex) const
 {
+	if (plot()->isMinorBonusAvailable(getOwnerINLINE(), eIndex)) return true;
+
 	return (getNumBonuses(eIndex) > 0);
 }
 
@@ -15294,6 +15293,14 @@ void CvCity::popOrder(int iNum, bool bFinish, bool bChoose)
 	if (bStart)
 	{
 		startHeadOrder();
+	}
+
+	if (getCivilizationType() == KARNATAKA)
+	{
+		for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
+		{
+			getCityIndexPlot(iI)->updateYield();
+		}
 	}
 
 	if ((getTeam() == GC.getGameINLINE().getActiveTeam()) || GC.getGameINLINE().isDebugMode())
@@ -18558,87 +18565,74 @@ PlayerTypes CvCity::getLiberationPlayer(bool bConquest) const
 		CvPlayer& kLoopPlayer = GET_PLAYER(ePlayer);
 
 		if (kLoopPlayer.isMinorCiv())
-		{
 			continue;
+		if (getOwner() == ePlayer)
+			continue;
+		if (!kLoopPlayer.isAlive())
+			continue;
+		if (!kLoopPlayer.canReceiveTradeCity())
+			continue;
+		if (plot()->getSettlerValue(ePlayer) == 0 && getCultureTimes100(ePlayer) * 5 < countTotalCultureTimes100() && !isPreviousOwner(ePlayer))
+			continue;
+
+		CvCity* pCapital = kLoopPlayer.getCapitalCity();
+		if (pCapital == NULL)
+			continue;
+
+		int iCapitalDistance = ::plotDistance(getX_INLINE(), getY_INLINE(), pCapital->getX_INLINE(), pCapital->getY_INLINE());
+		if (area() != pCapital->area())
+		{
+			iCapitalDistance *= 2;
 		}
 
-		if (kLoopPlayer.isAlive())
+		int iCultureTimes100 = getCultureTimes100((PlayerTypes)iPlayer);
+
+		if (bConquest)
 		{
-			if (kLoopPlayer.canReceiveTradeCity())
+			if (isOriginalOwner(ePlayer))
 			{
-				if (plot()->getSettlerValue(ePlayer) == 0 && getCultureTimes100(ePlayer) * 5 < countTotalCultureTimes100() && !isPreviousOwner(ePlayer))
-					continue;
-
-				CvCity* pCapital = kLoopPlayer.getCapitalCity();
-				if (NULL != pCapital)
-				{
-					int iCapitalDistance = ::plotDistance(getX_INLINE(), getY_INLINE(), pCapital->getX_INLINE(), pCapital->getY_INLINE());
-					if (area() != pCapital->area())
-					{
-						iCapitalDistance *= 2;
-					}
-
-					int iCultureTimes100 = getCultureTimes100((PlayerTypes)iPlayer);
-
-					if (bConquest)
-					{
-						if (isOriginalOwner((PlayerTypes)iPlayer))
-						{
-							iCultureTimes100 *= 3;
-							iCultureTimes100 /= 2;
-						}
-					}
-
-					if (getOwner() != iPlayer)
-					{
-						if (GET_PLAYER((PlayerTypes)iPlayer).getTeam() == getTeam()
-							|| GET_TEAM(GET_PLAYER((PlayerTypes)iPlayer).getTeam()).isVassal(getTeam())
-							|| GET_TEAM(getTeam()).isVassal(GET_PLAYER((PlayerTypes)iPlayer).getTeam()))
-						{
-							iCultureTimes100 *= 2;
-							iCultureTimes100 = (iCultureTimes100 + iTotalCultureTimes100) / 2;
-						}
-					}
-
-					int iValue = std::max(100, iCultureTimes100) / std::max(1, iCapitalDistance);
-
-					// Leoreth: better value for core and historical tiles
-					if (plot()->isCore())
-					{
-						iValue *= 3;
-					}
-					else if (plot()->getSettlerValue(getOwner()) > 0)
-					{
-						iValue *= 2;
-					}
-
-					if (iValue > iBestValue)
-					{
-						iBestValue = iValue;
-						eBestPlayer = (PlayerTypes)iPlayer;
-					}
-				}
+				iCultureTimes100 *= 3;
+				iCultureTimes100 /= 2;
 			}
 		}
-	}
 
-	if (NO_PLAYER != eBestPlayer)
-	{
-		if (getOwnerINLINE() == eBestPlayer)
+		if (GET_PLAYER(ePlayer).getTeam() == getTeam()
+			|| GET_TEAM(GET_PLAYER(ePlayer).getTeam()).isVassal(getTeam())
+			|| GET_TEAM(getTeam()).isVassal(GET_PLAYER(ePlayer).getTeam()))
 		{
-			return NO_PLAYER;
+			iCultureTimes100 *= 2;
+			iCultureTimes100 = (iCultureTimes100 + iTotalCultureTimes100) / 2;
 		}
 
-		for (int iPlot = 0; iPlot < NUM_CITY_PLOTS; ++iPlot)
-		{
-			CvPlot* pLoopPlot = ::plotCity(getX_INLINE(), getY_INLINE(), iPlot);
+		int iValue = std::max(100, iCultureTimes100) / std::max(1, iCapitalDistance);
 
-			if (NULL != pLoopPlot)
+		// Leoreth: better value for core and historical tiles
+		if (plot()->isCore(ePlayer))
+		{
+			iValue *= 3;
+		}
+		else if (plot()->getSettlerValue(ePlayer) > 0)
+		{
+			iValue *= 2;
+		}
+
+		if (iValue > iBestValue)
+		{
+			bool bVisibleEnemyUnit = false;
+			for (int iPlot = 0; iPlot < NUM_CITY_PLOTS && !bVisibleEnemyUnit; ++iPlot)
 			{
-				if (pLoopPlot->isVisibleEnemyUnit(eBestPlayer))
-				{
-					return NO_PLAYER;
-				}
+				CvPlot* pLoopPlot = ::plotCity(getX_INLINE(), getY_INLINE(), iPlot);
+				if (pLoopPlot == NULL)
+					continue;
+
+				if (pLoopPlot->isVisibleEnemyUnit(ePlayer))
+					bVisibleEnemyUnit = true;
+			}
+
+			if (!bVisibleEnemyUnit)
+			{
+				iBestValue = iValue;
+				eBestPlayer = ePlayer;
 			}
 		}
 	}

@@ -14182,6 +14182,7 @@ m_bHills(false),
 m_bFlatlands(false),
 m_bNoRiverSide(false),
 m_bNormalize(false),
+m_bStrategic(false),
 m_piYieldChange(NULL),
 m_piImprovementChange(NULL),
 m_pbTerrain(NULL),
@@ -14366,6 +14367,11 @@ bool CvBonusInfo::isNormalize() const
 	return m_bNormalize;
 }
 
+bool CvBonusInfo::isStrategic() const
+{
+	return m_bStrategic;
+}
+
 const TCHAR* CvBonusInfo::getArtDefineTag() const
 {
 	return m_szArtDefineTag;
@@ -14471,6 +14477,7 @@ void CvBonusInfo::read(FDataStreamBase* stream)
 	stream->Read(&m_bFlatlands);
 	stream->Read(&m_bNoRiverSide);
 	stream->Read(&m_bNormalize);
+	stream->Read(&m_bStrategic);
 
 	stream->ReadString(m_szArtDefineTag);
 
@@ -14536,6 +14543,7 @@ void CvBonusInfo::write(FDataStreamBase* stream)
 	stream->Write(m_bFlatlands);
 	stream->Write(m_bNoRiverSide);
 	stream->Write(m_bNormalize);
+	stream->Write(m_bStrategic);
 
 	stream->WriteString(m_szArtDefineTag);
 
@@ -14618,6 +14626,7 @@ bool CvBonusInfo::read(CvXMLLoadUtility* pXML)
 	pXML->GetChildXmlValByName(&m_bFlatlands, "bFlatlands");
 	pXML->GetChildXmlValByName(&m_bNoRiverSide, "bNoRiverSide");
 	pXML->GetChildXmlValByName(&m_bNormalize, "bNormalize");
+	pXML->GetChildXmlValByName(&m_bStrategic, "bStrategic");
 
 	pXML->SetVariableListTagPair(&m_pbTerrain, "TerrainBooleans", sizeof(GC.getTerrainInfo((TerrainTypes)0)), GC.getNumTerrainInfos());
 	pXML->SetVariableListTagPair(&m_pbFeature, "FeatureBooleans", sizeof(GC.getFeatureInfo((FeatureTypes)0)), GC.getNumFeatureInfos());
@@ -14663,6 +14672,7 @@ m_bNukeImmune(false),
 m_bMakesPassable(false), // Leoreth
 m_iWorldSoundscapeScriptId(0),
 m_iEffectProbability(0),
+m_eRemovalFeatureType(NO_FEATURE), // Leoreth
 m_piYieldChange(NULL),
 m_piRiverYieldChange(NULL),
 m_piHillsYieldChange(NULL),
@@ -14807,6 +14817,11 @@ bool CvFeatureInfo::isNukeImmune() const
 const TCHAR* CvFeatureInfo::getOnUnitChangeTo() const
 {
 	return m_szOnUnitChangeTo;
+}
+
+FeatureTypes CvFeatureInfo::getRemovalFeatureType() const
+{
+	return m_eRemovalFeatureType;
 }
 
 const TCHAR* CvFeatureInfo::getArtDefineTag() const
@@ -14991,6 +15006,16 @@ bool CvFeatureInfo::read(CvXMLLoadUtility* pXML)
 	pXML->GetChildXmlValByName(&m_iEffectProbability, "iEffectProbability");
 
 	pXML->SetVariableListTagPair(&m_pbTerrain, "TerrainBooleans", sizeof(GC.getTerrainInfo((TerrainTypes)0)), GC.getNumTerrainInfos());
+
+	return true;
+}
+
+bool CvFeatureInfo::readPass2(CvXMLLoadUtility* pXML)
+{
+	CvString szTextVal;
+
+	pXML->GetChildXmlValByName(szTextVal, "RemovalFeatureType");
+	m_eRemovalFeatureType = (FeatureTypes)GC.getInfoTypeForString(szTextVal);
 
 	return true;
 }

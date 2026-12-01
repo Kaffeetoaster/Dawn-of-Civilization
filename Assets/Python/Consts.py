@@ -1011,7 +1011,7 @@ iReplaceableParts, iHydraulics, iPhysics, iGeology, iMeasurement, iSociology, iS
 iMachineTools, iThermodynamics, iMetallurgy, iChemistry, iBiology, iRepresentation, iNationalism,
 iBallistics, iEngine, iRailroad, iElectricity, iRefrigeration, iCollectivism, iJournalism,
 iPneumatics, iAssemblyLine, iRefining, iFilm, iMicrobiology, iConsumerism, iCivilRights,
-iInfrastructure, iFlight, iSynthetics, iRadio, iPsychology, iMacroeconomics, iSocialServices,
+iInfrastructure, iPropulsion, iSynthetics, iRadio, iPsychology, iMacroeconomics, iSocialServices,
 iAviation, iRocketry, iFission, iElectronics, iTelevision, iPowerProjection, iGeopolitics,
 iRadar, iSpaceflight, iNuclearPower, iLaser, iComputers, iTourism, iEcology,
 iAerodynamics, iSatellites, iSuperconductors, iRobotics, iTelecommunications, iRenewableEnergy, iGenetics,
@@ -1095,7 +1095,7 @@ iWalls, iDun, iStable, iOrtege, iLibrary, iEdubba, iTaixue, iKyaung, iCalmecac, 
 iAqueduct, iQanat, iBaray, iNoria, iTheatre, iOdeon, iWaterPuppetTheatre, iHippodrome, iPavilion, iArena, 
 iBallCourt, iCharreadaArena, iSambadrome, iGarden, iLighthouse, iGudang, iTradingPost, iVolok, iJeweller, iGlassmaker, 
 iObsidianWorkshop, iMarket, iForum, iCaravanserai, iWangara, iSouk, iFloatingMarket, iJail, iDivan, iOstrog, 
-iBath, iReservoir, iStepwell, iHammam, iForge, iBloomeryBuilding, iUrukkuForge, iArtStudio, iCastle, iCitadel, 
+iBath, iReservoir, iStepwell, iHammam, iForge, iBloomeryFurnace, iUrukkuForge, iArtStudio, iCastle, iCitadel, 
 iIslandFort, iPharmacy, iAlchemist, iGrocer, iPostOffice, iTambo, iBasqaq, iWharf, iCoffeehouse, iSalon, 
 iChocolaterie, iBank, iKatra, iPiaohao, iConstabulary, iMountedPolice, iCustomsHouse, iFeitoria, iUniversity, iSeowon, 
 iGompa, iCivicSquare, iRathaus, iSejmik, iSewer, iStarFort, iEstate, iMausoleum, iHacienda, iDrydock, 
@@ -1281,9 +1281,9 @@ iNumRoutes = 4
 
 #feature & terrain
 
-iNumFeatures = 14
+iNumFeatures = 17
 (iSeaIce, iJungle, iOasis, iFloodPlains, iForest, iMud, iCape, iIslands, iRainforest, iFallout, 
-iTaiga, iSavanna, iStrait, iIslandsStrait) = range(iNumFeatures)
+iTaiga, iSavanna, iStrait, iIslandsStrait, iWoodland, iMudplain, iShrubland) = range(iNumFeatures)
 
 iNumTerrains = 19
 (iGrass, iPlains, iDesert, iTundra, iSnow, iCoast, iOcean, iTerrainPeak, iTerrainHill, iMarsh, 

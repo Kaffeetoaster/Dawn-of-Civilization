@@ -3284,6 +3284,7 @@ public:
 	bool isFlatlands() const;						// Exposed to Python
 	bool isNoRiverSide() const;					// Exposed to Python
 	bool isNormalize() const;						// Exposed to Python
+	bool isStrategic() const; // Leoreth
 
 	const TCHAR* getArtDefineTag() const;
 	void setArtDefineTag(const TCHAR* szVal);
@@ -3344,6 +3345,7 @@ protected:
 	bool m_bFlatlands;
 	bool m_bNoRiverSide;
 	bool m_bNormalize;
+	bool m_bStrategic; // Leoreth
 
 	CvString m_szArtDefineTag;
 
@@ -3405,6 +3407,7 @@ public:
 	bool isVisibleAlways() const;			// Exposed to Python
 	bool isNukeImmune() const;			// Exposed to Python
 	const TCHAR* getOnUnitChangeTo() const;
+	FeatureTypes getRemovalFeatureType() const;
 
 	const TCHAR* getArtDefineTag() const;
 	void setArtDefineTag(const TCHAR* szTag);
@@ -3432,6 +3435,7 @@ public:
 	const TCHAR* getVarietyButton(int variety) const; // Exposed to Python
 
 	bool read(CvXMLLoadUtility* pXML);
+	bool readPass2(CvXMLLoadUtility* pXML);
 
 	//---------------------------------------PROTECTED MEMBER VARIABLES---------------------------------
 protected:
@@ -3461,6 +3465,7 @@ protected:
 	bool m_bNukeImmune;
 	bool m_bMakesPassable; // Leoreth
 	CvString m_szOnUnitChangeTo;
+	FeatureTypes m_eRemovalFeatureType; // Leoreth
 
 	int m_iWorldSoundscapeScriptId;
 

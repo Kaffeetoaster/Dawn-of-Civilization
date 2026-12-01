@@ -99,6 +99,7 @@ FLAGS:
 OTHER GRAPHICS
 * Slave unit, Indian Edict: RFC Classical World by srpt
 * Savanna: ProjectMaximus
+* Shrubland, Forest, Rainforest, Jungle, Marsh, Oasis, Floodplains, Islands art: Tab911
 
 MODULES
 * Empire State Building: Voyhkah
@@ -112,6 +113,7 @@ GAME TEXT
 
 MUSIC:
 * Native American music: Mullah Cable, freethink
+* Leader music: History Rewritten by Xyth, integrated by Gameboy2396
 
 MISCELLANEOUS
 * Corossol: Phoenicia
@@ -129,6 +131,7 @@ MISCELLANEOUS
 * Apple111111: game font symbol assignment fix
 * MaciejLipinski, Krieger-FS: city names
 * migck: unit changes
+* Fresol: Claude prompts
 
 PEDIA
 * Wikipedia

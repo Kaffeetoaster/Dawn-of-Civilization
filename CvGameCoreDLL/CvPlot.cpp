@@ -1452,8 +1452,26 @@ int CvPlot::getPlotGroupConnectedBonus(PlayerTypes ePlayer, BonusTypes eBonus) c
 }
 
 
+bool CvPlot::isMinorBonusAvailable(PlayerTypes ePlayer, BonusTypes eBonus) const
+{
+	if (getOwnerINLINE() != ePlayer) return false;
+	if (!GET_PLAYER(ePlayer).isMinorCiv()) return false;
+
+	if (eBonus == BONUS_IRON || eBonus == BONUS_COPPER)
+	{
+		if (GET_PLAYER(ePlayer).getCurrentEra() >= ERA_RENAISSANCE) return true;
+		if (getOverseasGroup() != OVERSEAS_GROUP_AMERICAS && getOverseasGroup() != OVERSEAS_GROUP_OCEANIA) return true;
+		return false;
+	}
+	
+	return (eBonus != BONUS_IVORY && eBonus != BONUS_CAMEL);
+}
+
+
 bool CvPlot::isPlotGroupConnectedBonus(PlayerTypes ePlayer, BonusTypes eBonus) const
 {
+	if (isMinorBonusAvailable(ePlayer, eBonus)) return true;
+
 	return (getPlotGroupConnectedBonus(ePlayer, eBonus) > 0);
 }
 
@@ -5903,7 +5921,7 @@ int CvPlot::determineVariety(FeatureTypes eFeature) const
 		eFeature = getFeatureType();
 	}
 
-	if (eFeature == FEATURE_FOREST)
+	if (eFeature == FEATURE_FOREST || eFeature == FEATURE_WOODLAND)
 	{
 		switch (getTerrainType())
 		{
@@ -5976,6 +5994,17 @@ int CvPlot::determineVariety(FeatureTypes eFeature) const
 			}
 
 			return 0; // leafy
+		}
+	}
+
+	if (eFeature == FEATURE_SAVANNA)
+	{
+		switch (getRegionGroup())
+		{
+		case REGION_GROUP_SUB_SAHARAN_AFRICA:
+			return isCoastalLand() ? 0 : 1;
+		default:
+			return 0;
 		}
 	}
 
@@ -8850,7 +8879,7 @@ bool CvPlot::changeBuildProgress(BuildTypes eBuild, int iChange, TeamTypes eTeam
 					// Python Event
 					CvEventReporter::getInstance().plotFeatureRemoved(this, getFeatureType(), pCity);
 
-					setFeatureType(NO_FEATURE);
+					removeFeature();
 				}
 			}
 
@@ -8873,6 +8902,23 @@ bool CvPlot::hasAnyBuildProgress() const
 	return NULL != m_paiBuildProgress;
 }
 // BUG - Partial Builds - end
+
+
+void CvPlot::removeFeature(bool bFound)
+{
+	FeatureTypes eFeature = getFeatureType();
+	if (eFeature == NO_FEATURE) return;
+
+	if (bFound)
+	{
+		if (eFeature == FEATURE_FLOOD_PLAINS || eFeature == FEATURE_MUDPLAIN || eFeature == FEATURE_WOODLAND) return;
+	}
+
+	FeatureTypes eRemovalFeature = GC.getFeatureInfo(getFeatureType()).getRemovalFeatureType();
+	int iRemovalVariety = eRemovalFeature != NO_FEATURE ? getFeatureVariety() : 0;
+
+	setFeatureType(eRemovalFeature, iRemovalVariety);
+}
 
 
 void CvPlot::updateFeatureSymbolVisibility()

@@ -645,7 +645,7 @@ bool CvXMLLoadUtility::LoadPreMenuGlobals()
 	LoadGlobalClassInfo(GC.getSpecialistInfo(), "CIV4SpecialistInfos", "GameInfo", "Civ4SpecialistInfos/SpecialistInfos/SpecialistInfo", false);
 	LoadGlobalClassInfo(GC.getVoteSourceInfo(), "CIV4VoteSourceInfos", "GameInfo", "Civ4VoteSourceInfos/VoteSourceInfos/VoteSourceInfo", false);
 	LoadGlobalClassInfo(GC.getTechInfo(), "CIV4TechInfos", "Technologies", "Civ4TechInfos/TechInfos/TechInfo", true, &CvDLLUtilityIFaceBase::createTechInfoCacheObject);
-	LoadGlobalClassInfo(GC.getFeatureInfo(), "Civ4FeatureInfos", "Terrain", "Civ4FeatureInfos/FeatureInfos/FeatureInfo", false);
+	LoadGlobalClassInfo(GC.getFeatureInfo(), "Civ4FeatureInfos", "Terrain", "Civ4FeatureInfos/FeatureInfos/FeatureInfo", true);
 	LoadGlobalClassInfo(GC.getReligionInfo(), "CIV4ReligionInfo", "GameInfo", "Civ4ReligionInfo/ReligionInfos/ReligionInfo", false);
 	LoadGlobalClassInfo(GC.getAnimationCategoryInfo(), "CIV4AnimationInfos", "Units", "Civ4AnimationInfos/AnimationCategories/AnimationCategory", false);
 	LoadGlobalClassInfo(GC.getAnimationPathInfo(), "CIV4AnimationPathInfos", "Units", "Civ4AnimationPathInfos/AnimationPaths/AnimationPath", false);
@@ -2001,6 +2001,7 @@ void CvXMLLoadUtility::SetVariableListTagPair(int **ppiList, const TCHAR* szRoot
 			piList = *ppiList;
 			if (0 < iNumSibs)
 			{
+				FAssert(iNumSibs <= iInfoBaseLength);
 				if(!(iNumSibs <= iInfoBaseLength))
 				{
 					char	szMessage[1024];
@@ -2070,6 +2071,7 @@ void CvXMLLoadUtility::SetVariableListTagPair(bool **ppbList, const TCHAR* szRoo
 			pbList = *ppbList;
 			if (0 < iNumSibs)
 			{
+				FAssert(iNumSibs <= iInfoBaseLength);
 				if(!(iNumSibs <= iInfoBaseLength))
 				{
 					char	szMessage[1024];
@@ -2138,6 +2140,7 @@ void CvXMLLoadUtility::SetVariableListTagPair(float **ppfList, const TCHAR* szRo
 			pfList = *ppfList;
 			if (0 < iNumSibs)
 			{
+				FAssert(iNumSibs <= iInfoBaseLength);
 				if(!(iNumSibs <= iInfoBaseLength))
 				{
 					char	szMessage[1024];
@@ -2206,6 +2209,7 @@ void CvXMLLoadUtility::SetVariableListTagPair(CvString **ppszList, const TCHAR* 
 			pszList = *ppszList;
 			if (0 < iNumSibs)
 			{
+				FAssert(iNumSibs <= iInfoBaseLength);
 				if(!(iNumSibs <= iInfoBaseLength))
 				{
 					char	szMessage[1024];
@@ -2274,6 +2278,7 @@ void CvXMLLoadUtility::SetVariableListTagPair(int **ppiList, const TCHAR* szRoot
 			piList = *ppiList;
 			if (0 < iNumSibs)
 			{
+				FAssert(iNumSibs <= iTagListLength);
 				if(!(iNumSibs <= iTagListLength))
 				{
 					char	szMessage[1024];
@@ -2343,6 +2348,7 @@ void CvXMLLoadUtility::SetVariableListTagPairForAudioScripts(int **ppiList, cons
 			piList = *ppiList;
 			if (0 < iNumSibs)
 			{
+				FAssert(iNumSibs <= iTagListLength);
 				if(!(iNumSibs <= iTagListLength))
 				{
 					char	szMessage[1024];
@@ -2415,6 +2421,7 @@ void CvXMLLoadUtility::SetVariableListTagPairForAudioScripts(int **ppiList, cons
 			piList = *ppiList;
 			if (0 < iNumSibs)
 			{
+				FAssert(iNumSibs <= iInfoBaseLength);
 				if(!(iNumSibs <= iInfoBaseLength))
 				{
 					char	szMessage[1024];
@@ -2487,6 +2494,7 @@ void CvXMLLoadUtility::SetVariableListTagPair(bool **ppbList, const TCHAR* szRoo
 			pbList = *ppbList;
 			if (0 < iNumSibs)
 			{
+				FAssert(iNumSibs <= iTagListLength);
 				if(!(iNumSibs <= iTagListLength))
 				{
 					char	szMessage[1024];
@@ -2555,6 +2563,7 @@ void CvXMLLoadUtility::SetVariableListTagPair(CvString **ppszList, const TCHAR* 
 			pszList = *ppszList;
 			if (0 < iNumSibs)
 			{
+				FAssert(iNumSibs <= iTagListLength);
 				if(!(iNumSibs <= iTagListLength))
 				{
 					char	szMessage[1024];

@@ -2762,6 +2762,11 @@ UnitTypes CvCityAI::AI_bestUnit(bool bAsync, AdvisorTypes eIgnoreAdvisor, UnitAI
 		aiUnitAIVal[UNITAI_CITY_DEFENSE] /= 5;
 		aiUnitAIVal[UNITAI_CITY_COUNTER] /= 2;
 		aiUnitAIVal[UNITAI_PILLAGE] *= 2;
+		aiUnitAIVal[UNITAI_ASSAULT_SEA] /= 3;
+		aiUnitAIVal[UNITAI_ATTACK_SEA] /= 3;
+		aiUnitAIVal[UNITAI_ESCORT_SEA] /= 3;
+		aiUnitAIVal[UNITAI_EXPLORE_SEA] /= 3;
+		aiUnitAIVal[UNITAI_RESERVE_SEA] /= 3;
 		break;
 	default:
 		break;
@@ -5852,8 +5857,8 @@ void CvCityAI::AI_updateBestBuild()
 							iHealthAdjust += getImprovementHealthPercentChange(eImprovement) / 100;
 							if (pLoopPlot->getImprovementType() != NO_IMPROVEMENT)
 							{
-								iHappyAdjust -= getImprovementHappinessPercentChange(pLoopPlot->getImprovementType());
-								iHealthAdjust -= getImprovementHealthPercentChange(pLoopPlot->getImprovementType());
+								iHappyAdjust -= getImprovementHappinessPercentChange(pLoopPlot->getImprovementType()) / 100;
+								iHealthAdjust -= getImprovementHealthPercentChange(pLoopPlot->getImprovementType()) / 100;
 							}
 
 							// Leoreth: ignore yield change of defensive structures if no natural food on the tile
@@ -10458,31 +10463,37 @@ BuildingTypes CvCityAI::AI_bestAdvancedStartBuilding(int iPass)
 	return AI_bestBuildingThreshold(iFocusFlags, 0, std::max(0, 20 - iPass * 5));
 }
 
-// Leoreth: return first non-state religion to make it work for now
 ReligionTypes CvCityAI::AI_getPersecutionReligion(ReligionTypes eIgnoredReligion)
 {
+	ReligionTypes eBestReligion = NO_RELIGION;
+	int iBestValue = -1;
+
 	for (int iI = 0; iI < GC.getNumReligionInfos(); iI++)
 	{
 		if (eIgnoredReligion == iI)
-		{
 			continue;
-		}
 
-		if (GET_PLAYER(getOwner()).getStateReligion() != iI)
+		if (GET_PLAYER(getOwner()).getStateReligion() == iI)
+			continue;
+
+		if (!isHasReligion((ReligionTypes)iI))
+			continue;
+
+		if (isHolyCity((ReligionTypes)iI))
+			continue;
+
+		int iValue = GET_PLAYER(getOwner()).AI_getPersecutionValue((ReligionTypes)iI);
+		if (iValue < 0)
+			continue;
+
+		if (iValue > iBestValue)
 		{
-			if (GET_PLAYER(getOwner()).AI_getPersecutionValue((ReligionTypes)iI) < 0)
-			{
-				break;
-			}
-
-			if (isHasReligion((ReligionTypes)iI) && !isHolyCity((ReligionTypes)iI))
-			{
-				return (ReligionTypes)iI;
-			}
+			eBestReligion = (ReligionTypes)iI;
+			iBestValue = iValue;
 		}
 	}
 
-	return NO_RELIGION;
+	return eBestReligion;
 }
 
 // Leoreth: building AI weights, civ specific preferences and special conditions for some wonders
@@ -10499,7 +10510,7 @@ int CvCityAI::AI_buildingWeight(BuildingTypes eBuilding) const
 		int iFloodPlainsCount = 0;
 		for (int iI = 0; iI < NUM_CITY_PLOTS; iI++)
 		{
-			if (getCityIndexPlot(iI)->getFeatureType() == FEATURE_FLOOD_PLAINS)
+			if (getCityIndexPlot(iI)->getFeatureType() == FEATURE_FLOOD_PLAINS || getCityIndexPlot(iI)->getFeatureType() == FEATURE_MUDPLAIN)
 			{
 				iFloodPlainsCount += 1;
 			}

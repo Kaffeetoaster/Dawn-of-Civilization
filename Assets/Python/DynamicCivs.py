@@ -151,8 +151,12 @@ dSpecificVassalTitles = deepdict({
 		iPersia : "TXT_KEY_MANDATE_OF",
 		iPhoenicia : "TXT_KEY_CIV_ENGLISH_PHOENICIA",
 		iCelts : "TXT_KEY_CIV_ENGLISH_CELTS",
+		iTamils: "TXT_KEY_CIV_ENGLISH_TAMILS",
+		iKarnataka : "TXT_KEY_CIV_ENGLISH_KARNATAKA",
 		iMaya : "TXT_KEY_CIV_ENGLISH_MAYA",
 		iByzantium : "TXT_KEY_CIV_ENGLISH_BYZANTIUM",
+		iRajputs : "TXT_KEY_CIV_ENGLISH_RAJPUTS",
+		iBengal : "TXT_KEY_CIV_ENGLISH_BENGAL",
 		iNorse : "TXT_KEY_CIV_ENGLISH_NORSE",
 		iArabia : "TXT_KEY_MANDATE_OF",
 		iFrance : "TXT_KEY_CIV_ENGLISH_FRANCE",
@@ -161,6 +165,7 @@ dSpecificVassalTitles = deepdict({
 		iSwahili: "TXT_KEY_CIV_ENGLISH_SWAHILI",
 		iNetherlands : "TXT_KEY_CIV_ENGLISH_NETHERLANDS",
 		iMali : "TXT_KEY_CIV_ENGLISH_MALI",
+		iMughals : "TXT_KEY_CIV_ENGLISH_MUGHALS",
 		iOttomans : "TXT_KEY_MANDATE_OF",
 		iAmerica : "TXT_KEY_CIV_ENGLISH_AMERICA",
 	},
@@ -220,9 +225,15 @@ dSpecificVassalTitles = deepdict({
 	iNetherlands : {
 		iMali : "TXT_KEY_CIV_DUTCH_MALI",
 		iEthiopia : "TXT_KEY_CIV_DUTCH_ETHIOPIA",
+		iTamils : "TXT_KEY_CIV_DUTCH_TAMILS",
+		iKarnataka : "TXT_KEY_CIV_DUTCH_KARNATAKA",
+		iMalays : "TXT_KEY_CIV_DUTCH_MALAYSIA",
+		iRajputs : "TXT_KEY_CIV_DUTCH_RAJPUTANA",
+		iBengal : "TXT_KEY_CIV_DUTCH_BENGAL",
 		iCongo : "TXT_KEY_CIV_DUTCH_CONGO",
 		iAmerica : "TXT_KEY_CIV_DUTCH_AMERICA",
 		iBrazil : "TXT_KEY_CIV_DUTCH_BRAZIL",
+		iAustralia : "TXT_KEY_CIV_DUTCH_AUSTRALIA",
 	},
 	iGermany : {
 		iHolyRome : "TXT_KEY_CIV_GERMAN_HOLY_ROME",
@@ -1049,6 +1060,9 @@ def vassalName(iPlayer, iMaster):
 		
 	if iCiv == iNetherlands:
 		return short(iPlayer)
+	
+	if iMasterCiv == iNetherlands and iCiv == iMalays:
+		return capitalName(iPlayer)
 
 	sSpecificName = dForeignNames[iMasterCiv].get(iCiv)
 	if sSpecificName:
@@ -1109,7 +1123,7 @@ def specificName(iPlayer):
 				
 			return "TXT_KEY_CIV_NUBIA_FUNJ"
 		
-		if iEra >= iRenaissance:
+		if iReligion in [iOrthodoxy, iCatholicism, iProtestantism]:
 			if isCurrentCapital(iPlayer, "Para"):
 				return "TXT_KEY_CIV_NUBIA_NOBATIA"
 			
@@ -1348,7 +1362,7 @@ def specificName(iPlayer):
 		bSpain = not player(iMoors).isExisting() or not player(iMoors).getCapitalCity() in plots.region(rIberia)
 	
 		if bSpain:
-			if not player(iPortugal).isExisting() or not player(iPortugal).getCapitalCity() in plots.region(rIberia):
+			if isAfter(dBirth[iPortugal]) and not player(iPortugal).isExisting() or not player(iPortugal).getCapitalCity() in plots.region(rIberia):
 				return "TXT_KEY_CIV_SPAIN_IBERIA"
 			
 		if isCurrentCapital(iPlayer, "Barcelona", "Tarragona", "Valencia", "Zaragoza"):
@@ -1386,13 +1400,13 @@ def specificName(iPlayer):
 			return short(iPlayer)
 		
 		if iEra >= iIndustrial:
-			if bEmpire:
+			if bEmpire or getColumn(iPlayer) >= 11:
 				return "TXT_KEY_CIV_BURMA_KONBAUNG"
 			
 			return short(iPlayer)
 		
 		if iEra >= iRenaissance:
-			if bEmpire:
+			if bEmpire or getColumn(iPlayer) >= 11:
 				return "TXT_KEY_CIV_BURMA_TOUNGOO"
 			
 			if capital in cities.birth(iBurma).coastal():
@@ -1909,7 +1923,7 @@ def specificAdjective(iPlayer):
 		bSpain = not player(iMoors).isExisting() or not player(iMoors).getCapitalCity() in plots.region(rIberia)
 	
 		if bSpain:
-			if not player(iPortugal).isExisting() or master(iPortugal) == iPlayer or not cities.owner(iPortugal).region(rIberia):
+			if isAfter(dBirth[iPortugal]) and not player(iPortugal).isExisting() or master(iPortugal) == iPlayer or not cities.owner(iPortugal).region(rIberia):
 				return "TXT_KEY_CIV_SPAIN_IBERIAN"
 			
 		if isCurrentCapital(iPlayer, "Barcelona", "Tarragon", "Valencia", "Zaragoza"):
@@ -2546,10 +2560,10 @@ def specificTitle(iPlayer, lPreviousOwners=[]):
 			return "TXT_KEY_CIV_MOORS_TAIFAS"
 			
 		if iReligion == iIslam:
-			if bEmpire and capital in plots.region(rIberia):
-				return "TXT_KEY_CALIPHATE_OF"
+			if bEmpire:
+				if capital in plots.region(rIberia):
+					return "TXT_KEY_CALIPHATE_OF"
 			
-			if bTheocracy:
 				return "TXT_KEY_CALIPHATE_ADJECTIVE"
 			
 			if iEra >= iGlobal:
@@ -2627,7 +2641,7 @@ def specificTitle(iPlayer, lPreviousOwners=[]):
 		
 		if iEra >= iRenaissance:
 			if bEmpire or getColumn(iPlayer) >= 11:
-				return "TXT_KEY_EMPIRE_ADJECTIVE"
+				return "TXT_KEY_EMPIRE_NAME"
 			
 			if capital in cities.birth(iBurma).coastal():
 				return "TXT_KEY_KINGDOM_NAME"
