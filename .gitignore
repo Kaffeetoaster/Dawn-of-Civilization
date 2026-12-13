@@ -13,3 +13,9 @@ UpgradeLog.XML
 *.opensdf
 *.sdf
 *.suo
+
+## export mod stuff
+Assets/Python/Pedia_external/data
+Assets/Python/Pedia_external/Notes
+
+
